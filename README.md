@@ -387,6 +387,7 @@ hooks](modules/pre-commit.nix).
 ### Golang
 
 - gofmt: Runs `go fmt`
+- [gofumpt](https://github.com/mvdan/gofumpt)
 - [golangci-lint](https://golangci-lint.run/)
 - [golines](https://github.com/segmentio/golines)
 - gotest: Runs `go test`

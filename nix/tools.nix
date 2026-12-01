@@ -115,6 +115,7 @@
 , yamllint
 , go
 , go-tools
+, gofumpt
 , golangci-lint
 , golines
 , google-java-format
@@ -170,6 +171,7 @@ in
     gitlint
     go
     go-tools
+    gofumpt
     golangci-lint
     golines
     google-java-format
