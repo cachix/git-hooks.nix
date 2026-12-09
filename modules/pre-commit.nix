@@ -567,6 +567,14 @@ in
             The following hooks have priority defined: ${hookNames}
           '';
       }
+      {
+        assertion =
+          !(cfg.hooks.markdownlint-cli2.enable or false)
+            || cfg.hooks.markdownlint-cli2.settings.configuration == { }
+            || cfg.hooks.markdownlint-cli2.settings.configPath == "";
+        message = "Cannot set both `hooks.markdownlint-cli2.settings.configuration` and `hooks.markdownlint-cli2.settings.configPath`.";
+      }
+
     ];
 
     rawConfig = makeRawConfig processedHooks;
