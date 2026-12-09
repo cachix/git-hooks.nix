@@ -862,7 +862,7 @@ in
               mkOption {
                 type = types.attrs;
                 description =
-                  "See https://github.com/DavidAnson/markdownlint-cli2#configuration";
+                  "Configuration options for markdownlint-cli2 (rules go under `config`, e.g. `{ config = { MD013 = false; }; ignores = [ ... ]; }`). See https://github.com/DavidAnson/markdownlint-cli2#configuration";
                 default = { };
               };
             configPath =
@@ -4020,12 +4020,12 @@ lib.escapeShellArgs (lib.concatMap (ext: [ "--ghc-opt" "-X${ext}" ]) hooks.fourm
             no-globs
             flags
             ;
-          configFile = pkgs.writeText ".markdownlint-cli2.json" (builtins.toJSON configuration);
+          configFile = pkgs.writeText "config.markdownlint-cli2.jsonc" (builtins.toJSON configuration);
           cmdArgs =
             mkCmdArgs [
               [ (configuration != { }) "--config ${configFile}" ]
-              [ (configPath != "" && configuration == { }) "--config ${configPath}" ]
-              [ (configPointer != "") "--configPointer ${configPointer}" ]
+              [ (configPath != "" && configuration == { }) "--config ${lib.escapeShellArg configPath}" ]
+              [ (configPointer != "") "--configPointer ${lib.escapeShellArg configPointer}" ]
               [ fix "--fix" ]
               [ no-globs "--no-globs" ]
               [ (flags != "") flags ]
