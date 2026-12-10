@@ -254,6 +254,12 @@ in
           };
         };
       };
+      cargo-machete = mkOption {
+        description = "cargo-machete hook";
+        type = types.submodule {
+          imports = [ hookModule ];
+        };
+      };
       clippy = mkOption {
         description = "clippy hook";
         type = types.submodule
@@ -2962,6 +2968,15 @@ in
           pass_filenames = false;
           formatter = false;
         };
+      cargo-machete = {
+        name = "cargo-machete";
+        description = "Run cargo machete to find unused Rust dependencies";
+        package = tools.cargo-machete;
+        entry = "${hooks.cargo-machete.package}/bin/cargo-machete";
+        types_or = [ "cargo" "cargo-lock" ];
+        pass_filenames = false;
+        formatter = false;
+      };
       cargo-sort =
         {
           name = "cargo-sort";

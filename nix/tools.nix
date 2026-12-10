@@ -11,6 +11,7 @@
 , cabal2nix
 , callPackage
 , cargo
+, cargo-machete
 , cargo-sort
 , chart-testing
 , checkmake
@@ -143,6 +144,7 @@ in
     biome
     cabal2nix
     cargo
+    cargo-machete
     cargo-sort
     chart-testing
     checkmake
