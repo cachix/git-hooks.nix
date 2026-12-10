@@ -3650,6 +3650,30 @@ lib.escapeShellArgs (lib.concatMap (ext: [ "--ghc-opt" "-X${ext}" ]) hooks.fourm
             builtins.toString script;
           files = "\\.go$";
         };
+      gofumpt = {
+        name = "gofumpt";
+        description = "A stricter gofmt";
+        package = tools.gofumpt;
+        entry =
+          let
+            script = pkgs.writeShellScript "precommit-gofumpt" ''
+              set -e
+              failed=false
+              for file in "$@"; do
+                  # redirect stderr so that violations and summaries are properly interleaved.
+                  if ! ${hooks.gofumpt.package}/bin/gofumpt -l -w "$file" 2>&1
+                  then
+                      failed=true
+                  fi
+              done
+              if [[ $failed == "true" ]]; then
+                  exit 1
+              fi
+            '';
+          in
+          builtins.toString script;
+        files = "\\.go$";
+      };
       golangci-lint = {
         name = "golangci-lint";
         description = "Fast linters runner for Go.";
