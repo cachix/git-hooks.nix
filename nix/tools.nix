@@ -15,7 +15,7 @@
 , chart-testing
 , checkmake
 , circleci-cli
-, llvmPackages_latest
+, llvmPackages_latest ? pkgs.llvmPackages
 , clippy
 , cljfmt
 , cmake-format
@@ -33,7 +33,7 @@
 , dune_3
 , eclint
 , editorconfig-checker
-, elixir
+, elixir ? pkgs.beamPackages.elixir
 , elmPackages
 , eslint
 , flake-checker ? placeholder "flake-checker"
@@ -50,7 +50,7 @@
 , hpack
 , html-tidy
 , keep-sorted
-, luaPackages
+, luaPackages ? pkgs.lua.pkgs
 , lua-language-server
 , lychee
 , julia-bin
@@ -67,7 +67,7 @@
 , nu-lint ? placeholder "nu-lint"
 , nushell ? placeholder "nushell"
 , nufmt ? placeholder "nufmt"
-, nodePackages
+, nodePackages ? { }
 , ocamlPackages
 , opam
 , opentofu
@@ -82,7 +82,7 @@
 , prometheus
 , proselint
 , python3Packages
-, pyright ? nodePackages.pyright
+, pyright ? nodePackages.pyright or (placeholder "pyright")
 , phpPackages
 , ripsecrets ? placeholder "ripsecrets"
 , regal
