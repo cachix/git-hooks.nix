@@ -4761,7 +4761,7 @@ lib.escapeShellArgs (lib.concatMap (ext: [ "--ghc-opt" "-X${ext}" ]) hooks.fourm
           name = "rumdl";
           description = "Style checker and linter for rumdl files.";
           package = tools.rumdl;
-          entry = "${hooks.rumdl.package}/bin/rumdl check ${cmdArgs}";
+          entry = "${hooks.rumdl.package}/bin/rumdl check --fix ${cmdArgs}";
           files = "\\.md$";
           require_serial = true;
         };
