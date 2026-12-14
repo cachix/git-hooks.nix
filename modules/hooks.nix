@@ -5,6 +5,7 @@ let
   inherit (lib) flatten mapAttrs mapAttrsToList mkDefault mkOption mkEnableOption mkRemovedOptionModule mkRenamedOptionModule types;
 
   toml = pkgs.formats.toml { };
+  yaml = pkgs.formats.yaml { };
 
   cargoManifestPathArg =
     lib.optionalString
@@ -2779,6 +2780,24 @@ in
           };
         };
       };
+      zizmor = mkOption {
+        description = "zizmor hook";
+        type = types.submodule {
+          imports = [ hookModule ];
+          options.settings = {
+            configuration = mkOption {
+              type = types.attrs;
+              description = "See https://docs.zizmor.sh/configuration/";
+              default = { };
+              example = {
+                rules.unpinned-uses.config.policies = {
+                  "*" = "hash-pin";
+                };
+              };
+            };
+          };
+        };
+      };
     };
 
   config.warnings =
@@ -5324,15 +5343,21 @@ lib.escapeShellArgs (lib.concatMap (ext: [ "--ghc-opt" "-X${ext}" ]) hooks.fourm
             "${hooks.yamllint.package}/bin/yamllint ${cmdArgs}";
           formatter = false;
         };
-      zizmor = {
-        name = "zizmor";
-        description = "Static analysis for GitHub Actions";
-        files = "^.github/workflows/";
-        types = [ "yaml" ];
-        package = tools.zizmor;
-        entry = "${hooks.zizmor.package}/bin/zizmor";
-        formatter = false;
-      };
+      zizmor =
+        let
+          cmdArgs = mkCmdArgs (with hooks.zizmor.settings; [
+            [ (configuration != { }) "--config ${yaml.generate "zizmor.yml" configuration}" ]
+          ]);
+        in
+        {
+          name = "zizmor";
+          description = "Static analysis for GitHub Actions";
+          files = "^.github/workflows/";
+          types = [ "yaml" ];
+          package = tools.zizmor;
+          entry = "${hooks.zizmor.package}/bin/zizmor${lib.optionalString (cmdArgs != "") " ${cmdArgs}"}";
+          formatter = false;
+        };
       zprint =
         {
           name = "zprint";
