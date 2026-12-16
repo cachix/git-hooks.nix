@@ -18,8 +18,8 @@ let
       # for a stage that some enabled hook runs on. Choosing that stage lets us ensure we don't disrupt other hooks
       # during migrations.
       #
-      # install :: { package :: Derivation, dummy-stage :: String } -> String
-      install = { package, dummy-stage }: ''
+      # install :: { package :: Derivation, dummy-stage :: String, entry :: String ? "true" } -> String
+      install = { package, dummy-stage, entry ? "true" }: ''
         # The installation script only runs when this symlink's target changes. Deleting it makes every install run,
         # even one whose config is the same as the last install's.
         rm -f .pre-commit-config.yaml
@@ -27,7 +27,7 @@ let
           src = null;
           addGcRoot = false;
           inherit package;
-          hooks.dummy = { enable = true; entry = "true"; stages = [ dummy-stage ]; };
+          hooks.dummy = { enable = true; inherit entry; stages = [ dummy-stage ]; };
         }).shellHook}
       '';
     in
@@ -38,6 +38,7 @@ let
       ${install { package = new; dummy-stage = "pre-commit"; }}
       assertHooks "pre-commit=${new.pname}"
 
+
       echo "${old.pname} to ${new.pname}: keeps a hand-written hook"
       cd "$(mktemp -d)"; git init -q repo; cd repo
       printf '#!/bin/sh\n# hand-written\n' > .git/hooks/pre-commit
@@ -46,6 +47,7 @@ let
       ${install { package = new; dummy-stage = "pre-commit"; }}
       assertHooks "pre-commit=${new.pname} pre-commit.legacy=hand-written"
 
+
       echo "${old.pname} to ${new.pname}: restores a hand-written hook when its stage is dropped"
       cd "$(mktemp -d)"; git init -q repo; cd repo
       printf '#!/bin/sh\n# hand-written\n' > .git/hooks/pre-push
@@ -53,6 +55,55 @@ let
       ${install { package = old; dummy-stage = "pre-push"; }}
       ${install { package = new; dummy-stage = "pre-commit"; }}
       assertHooks "pre-commit=${new.pname} pre-push=hand-written"
+
+
+      echo "${old.pname} to ${new.pname}: switches from a linked worktree"
+      cd "$(mktemp -d)"; git init -q repo; cd repo
+      git -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m init
+
+      # Previous versions of `git-hooks.nix` set `core.hooksPath`, so this test ensures
+      # that migration correctly removes it.
+      git config --local core.hooksPath .git/hooks
+      git worktree add -q ../worktree
+      ${install { package = old; dummy-stage = "pre-commit"; }}
+      cd ../worktree
+      ${install { package = new; dummy-stage = "pre-commit"; entry = "touch .hook-ran"; }}
+      cd ../repo
+      assertHooks "pre-commit=${new.pname}"
+      if git config --get core.hooksPath; then
+        echo "Expected core.hooksPath to be unset."
+        exit 1
+      fi
+      cd ../worktree
+      touch file && git add file
+      git -c user.name=test -c user.email=test@example.com commit -q -m "test worktree hook"
+      test -f .hook-ran
+
+
+      echo "${old.pname} to ${new.pname}: hooks run in a worktree after installing from the main checkout"
+      cd "$(mktemp -d)"; git init -q repo; cd repo
+      git -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m init
+      git worktree add -q ../worktree
+      cd ../worktree
+      ${install { package = old; dummy-stage = "pre-commit"; entry = "touch .hook-ran"; }}
+      cd ../repo
+      ${install { package = new; dummy-stage = "pre-commit"; entry = "touch .hook-ran"; }}
+      cd ../worktree
+      touch file && git add file
+      git -c user.name=test -c user.email=test@example.com commit -q -m "test worktree hook"
+      test -f .hook-ran
+
+
+      echo "${old.pname} to ${new.pname}: bare repo worktree"
+      cd "$(mktemp -d)"
+      git init -q --bare repo.git
+      git -C repo.git worktree add -q --orphan -b main ../worktree
+      cd worktree
+      ${install { package = old; dummy-stage = "pre-commit"; }}
+      ${install { package = new; dummy-stage = "pre-commit"; entry = "touch .hook-ran"; }}
+      touch file && git add file
+      git -c user.name=test -c user.email=test@example.com commit -q -m "test bare worktree hook"
+      test -f .hook-ran
     '';
 in
 runCommand "hook-runner-switch-test" { nativeBuildInputs = [ git ]; } ''

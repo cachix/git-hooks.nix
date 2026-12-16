@@ -629,6 +629,7 @@ in
               done
               # Clear any user-configured core.hooksPath so the hook tool installs into the real hooks dir.
               ${lib.getExe cfg.gitPackage} config --local --unset-all core.hooksPath || true
+              install_failed=
               # Add hooks for configured stages (only) ...
               if [ ! -z "${concatStringsSep " " install_stages}" ]; then
                 for stage in ${concatStringsSep " " install_stages}; do
@@ -638,10 +639,10 @@ in
                     # if you amend these switches please also review $hooks above
                     commit | merge-commit | push)
                       stage="pre-"$stage
-                      ${lib.getExe cfg.package} install -c ${cfg.configPath} -t $stage
+                      ${lib.getExe cfg.package} install -c ${cfg.configPath} -t $stage || install_failed=1
                       ;;
                     ${concatStringsSep "|" supportedHooksLib.supportedHooks})
-                      ${lib.getExe cfg.package}  install -c ${cfg.configPath} -t $stage
+                      ${lib.getExe cfg.package} install -c ${cfg.configPath} -t $stage || install_failed=1
                       ;;
                     *)
                       echo 1>&2 "ERROR: git-hooks.nix: either $stage is not a valid stage or git-hooks.nix doesn't yet support it."
@@ -651,16 +652,18 @@ in
                 done
               # ... or default 'pre-commit' hook
               else
-                ${lib.getExe cfg.package}  install -c ${cfg.configPath}
+                ${lib.getExe cfg.package} install -c ${cfg.configPath} || install_failed=1
               fi
 
-              # Fetch the absolute path to the git common directory. This will normally point to $GIT_WC/.git.
-              common_dir=''$(${cfg.gitPackage}/bin/git rev-parse --path-format=absolute --git-common-dir)
-
-              # Convert the absolute path to a path relative to the toplevel working directory.
-              common_dir=''${common_dir#''$GIT_WC/}
-
-              ${lib.getExe cfg.gitPackage} config --local core.hooksPath "''$common_dir/hooks"
+              if [ -n "$install_failed" ]; then
+                # If the install failed and we own the config file that was left behind,
+                # remove it so the next shell entry triggers another install attempt.
+                if [ "''$(readlink "''${GIT_WC}/${cfg.configPath}")" = ${cfg.configFile} ]; then
+                  unlink "''${GIT_WC}/${cfg.configPath}"
+                fi
+                echo 1>&2 "git-hooks.nix: WARNING: Hook installation failed."
+                echo 1>&2 "Re-entering the shell will attempt to install it again."
+              fi
             fi
           fi
         fi
