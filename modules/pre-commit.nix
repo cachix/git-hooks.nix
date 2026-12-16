@@ -653,14 +653,6 @@ in
               else
                 ${lib.getExe cfg.package}  install -c ${cfg.configPath}
               fi
-
-              # Fetch the absolute path to the git common directory. This will normally point to $GIT_WC/.git.
-              common_dir=''$(${cfg.gitPackage}/bin/git rev-parse --path-format=absolute --git-common-dir)
-
-              # Convert the absolute path to a path relative to the toplevel working directory.
-              common_dir=''${common_dir#''$GIT_WC/}
-
-              ${lib.getExe cfg.gitPackage} config --local core.hooksPath "''$common_dir/hooks"
             fi
           fi
         fi

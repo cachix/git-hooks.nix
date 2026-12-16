@@ -38,6 +38,7 @@ let
       ${install { package = new; dummy-stage = "pre-commit"; }}
       assertHooks "pre-commit=${new.pname}"
 
+
       echo "${old.pname} to ${new.pname}: keeps a hand-written hook"
       cd "$(mktemp -d)"; git init -q repo; cd repo
       printf '#!/bin/sh\n# hand-written\n' > .git/hooks/pre-commit
@@ -46,6 +47,7 @@ let
       ${install { package = new; dummy-stage = "pre-commit"; }}
       assertHooks "pre-commit=${new.pname} pre-commit.legacy=hand-written"
 
+
       echo "${old.pname} to ${new.pname}: restores a hand-written hook when its stage is dropped"
       cd "$(mktemp -d)"; git init -q repo; cd repo
       printf '#!/bin/sh\n# hand-written\n' > .git/hooks/pre-push
@@ -53,6 +55,25 @@ let
       ${install { package = old; dummy-stage = "pre-push"; }}
       ${install { package = new; dummy-stage = "pre-commit"; }}
       assertHooks "pre-commit=${new.pname} pre-push=hand-written"
+
+
+      echo "${old.pname} to ${new.pname}: switches from a linked worktree"
+      cd "$(mktemp -d)"; git init -q repo; cd repo
+      git -c user.name=test -c user.email=test@example.invalid commit -q --allow-empty -m init
+
+      # Previous versions of `git-hooks.nix` set `core.hooksPath`, so this test ensures
+      # that migration correctly removes it.
+      git config --local core.hooksPath .git/hooks
+      git worktree add -q ../worktree
+      ${install { package = old; dummy-stage = "pre-commit"; }}
+      cd ../worktree
+      ${install { package = new; dummy-stage = "pre-commit"; }}
+      cd ../repo
+      assertHooks "pre-commit=${new.pname}"
+      if git config --get core.hooksPath; then
+        echo "Expected core.hooksPath to be unset."
+        exit 1
+      fi
     '';
 in
 runCommand "hook-runner-switch-test" { nativeBuildInputs = [ git ]; } ''
