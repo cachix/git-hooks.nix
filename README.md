@@ -578,6 +578,7 @@ hooks](modules/pre-commit.nix).
 
 - [check-toml](https://github.com/pre-commit/pre-commit-hooks/blob/main/pre_commit_hooks/check_toml.py)
 - [taplo fmt](https://github.com/tamasfe/taplo)
+- [tombi](https://tombi-toml.github.io)
 
 ### Typst
 

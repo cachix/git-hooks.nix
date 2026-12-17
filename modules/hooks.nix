@@ -5037,6 +5037,22 @@ lib.escapeShellArgs (lib.concatMap (ext: [ "--ghc-opt" "-X${ext}" ]) hooks.fourm
           entry = "${hooks.tflint.package}/bin/tflint";
           files = "\\.tf$";
         };
+      tombi-lint =
+        {
+          name = "tombi-lint";
+          description = "Lint files with tombi lint";
+          package = tools.tombi;
+          entry = "${hooks.tombi-lint.package}/bin/tombi lint";
+          types = [ "toml" ];
+        };
+      tombi-format =
+        {
+          name = "tombi-format";
+          description = "Format TOML files with tombi format";
+          package = tools.tombi;
+          entry = "${hooks.tombi-format.package}/bin/tombi format";
+          types = [ "toml" ];
+        };
       topiary =
         {
           name = "topiary";
