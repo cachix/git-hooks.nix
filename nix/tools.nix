@@ -102,6 +102,7 @@
 , tagref
 , taplo
 , texlive
+, tombi
 , # Added in nixpkgs on Dec 2, 2022
   topiary ? placeholder "topiary"
 , treefmt
@@ -222,6 +223,7 @@ in
     stylua
     tagref
     taplo
+    tombi
     topiary
     treefmt
     trufflehog
