@@ -156,6 +156,19 @@ in
           };
         };
       };
+      arbitre = mkOption {
+        description = "arbitre hook";
+        type = types.submodule {
+          imports = [ hookType ];
+          options.settings = {
+            configuration = mkOption {
+              type = types.attrs;
+              description = "Configuration for arbitre, serialized to YAML and passed via `-c`.";
+              default = { };
+            };
+          };
+        };
+      };
       autoflake = mkOption {
         description = "autoflake hook";
         type = types.submodule {
@@ -2860,6 +2873,23 @@ in
             "${hooks.ansible-lint.package}/bin/ansible-lint ${cmdArgs}";
           files = if hooks.ansible-lint.settings.subdir != "" then "${hooks.ansible-lint.settings.subdir}/" else "";
           pass_filenames = false;
+        };
+      arbitre =
+        {
+          description = "Static checker for GitHub Actions workflows, composite actions, and dependabot.yml";
+          files = "^(\\.github/(workflows/.*|actions/.*|dependabot\\.ya?ml)|action\\.ya?ml)$";
+          types = [ "yaml" ];
+          pass_filenames = false;
+          package = tools.arbitre;
+          entry =
+            let
+              configFile = (pkgs.formats.yaml { }).generate "arbitre.yaml" hooks.arbitre.settings.configuration;
+              cmdArgs = mkCmdArgs [
+                [ (hooks.arbitre.settings.configuration != { }) "-c ${configFile}" ]
+              ];
+            in
+            "${lib.getExe hooks.arbitre.package}${lib.optionalString (cmdArgs != "") " ${cmdArgs}"}";
+          formatter = false;
         };
       autoflake =
         {
