@@ -323,6 +323,32 @@ in
           };
         };
       };
+      conform = mkOption {
+        description = "conform hook";
+        type = types.submodule {
+          imports = [ hookModule ];
+          options.settings = {
+            configPath = mkOption {
+              type = types.nullOr (types.oneOf [ types.str types.path ]);
+              description = "Path to the conform configuration file. Defaults to `.conform.yaml`.";
+              default = null;
+            };
+            mode = mkOption {
+              type = types.enum [ "commit-msg" "revision-range" ];
+              description = ''
+                What to check.
+
+                - `commit-msg`: the message of the commit being created. Runs in the `commit-msg` stage.
+                - `revision-range`: every commit being pushed, which also allows policies that need
+                  the full commit, such as `gpg`. Runs in the `pre-push` stage and reads the range
+                  from `PRE_COMMIT_FROM_REF` and `PRE_COMMIT_TO_REF`. Use `pre-commit run --hook-stage pre-push
+                  --from-ref <base> --to-ref <head>` to check a range in CI.
+              '';
+              default = "commit-msg";
+            };
+          };
+        };
+      };
       convco = mkOption {
         description = "convco hook";
         type = types.submodule {
@@ -3247,8 +3273,25 @@ in
         name = "conform enforce";
         description = "Policy enforcement for commits.";
         package = tools.conform;
-        entry = "${hooks.conform.package}/bin/conform enforce --commit-msg-file";
-        stages = [ "commit-msg" ];
+        entry =
+          let
+            cmdArgs = mkCmdArgs (with hooks.conform.settings; [
+              [ (configPath != null) "--config ${lib.escapeShellArg configPath}" ]
+            ]);
+            conform = "${hooks.conform.package}/bin/conform enforce ${cmdArgs}";
+          in
+          if hooks.conform.settings.mode == "revision-range"
+          then
+            builtins.toString (pkgs.writeShellScript "precommit-conform-range" ''
+              ${conform} --revision-range "$PRE_COMMIT_FROM_REF..$PRE_COMMIT_TO_REF"
+            '')
+          else "${conform} --commit-msg-file";
+        stages =
+          if hooks.conform.settings.mode == "revision-range"
+          then [ "pre-push" ]
+          else [ "commit-msg" ];
+        pass_filenames = hooks.conform.settings.mode == "commit-msg";
+        always_run = hooks.conform.settings.mode == "revision-range";
         formatter = false;
       };
       convco = {
