@@ -87,6 +87,20 @@ let
       check = raw: raw.language == "system";
       expected = "language = system";
     };
+
+    "conform: commit-msg by default" = {
+      conf.hooks.conform.enable = true;
+      hook = "conform";
+      check = raw: raw.stages == [ "commit-msg" ] && lib.hasSuffix "conform enforce  --commit-msg-file" raw.entry;
+      expected = "commit-msg stage and --commit-msg-file entry";
+    };
+
+    "conform: revision-range reads the pushed range" = {
+      conf.hooks.conform = { enable = true; settings.mode = "revision-range"; };
+      hook = "conform";
+      check = raw: raw.stages == [ "pre-push" ] && raw.always_run && !raw.pass_filenames;
+      expected = "pre-push stage, always_run and no filenames";
+    };
   };
 
   assertionTests = {
