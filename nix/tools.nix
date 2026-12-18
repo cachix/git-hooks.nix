@@ -7,6 +7,7 @@
 , air-formatter
 , alejandra
 , ansible-lint
+, arbitre
 , biome
 , cabal2nix
 , callPackage
@@ -139,6 +140,7 @@ in
     action-validator
     alejandra
     ansible-lint
+    arbitre
     beautysh
     biome
     cabal2nix
