@@ -2911,6 +2911,21 @@ in
           package = tools.beautysh;
           entry = "${hooks.beautysh.package}/bin/beautysh";
         };
+      betterleaks =
+        {
+          name = "betterleaks";
+          description = "Detect hardcoded secrets using Betterleaks";
+          package = tools.betterleaks;
+          # Scan the given files: nothing is staged under `--all-files`, which `nix flake check` uses.
+          entry =
+            let
+              inherit (hooks.betterleaks) package;
+              command = if lib.versionAtLeast package.version "2" then "fs" else "dir --verbose";
+            in
+            "${package}/bin/betterleaks ${command} --redact --no-banner";
+          types = [ "text" ];
+          formatter = false;
+        };
       black =
         {
           name = "black";

@@ -541,6 +541,7 @@ hooks](modules/pre-commit.nix).
 
 ### Secret detection
 
+- [betterleaks](https://github.com/betterleaks/betterleaks)
 - [pre-commit-ensure-sops](https://github.com/yuvipanda/pre-commit-hook-ensure-sops)
 - [ripsecrets](https://github.com/sirwart/ripsecrets)
 - [trufflehog](https://github.com/trufflesecurity/trufflehog): Secret scanner

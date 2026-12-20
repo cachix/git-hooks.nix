@@ -7,6 +7,7 @@
 , air-formatter
 , alejandra
 , ansible-lint
+, betterleaks ? placeholder "betterleaks"
 , biome
 , cabal2nix
 , callPackage
@@ -140,6 +141,7 @@ in
     alejandra
     ansible-lint
     beautysh
+    betterleaks
     biome
     cabal2nix
     cargo
