@@ -3225,6 +3225,14 @@ in
             "${hooks.cmake-format.package}/bin/cmake-format ${modeFlag} ${maybeConfigPath}";
           files = "\\.cmake$|CMakeLists.txt";
         };
+      cocogitto = {
+        name = "cocogitto";
+        description = "Verify that the commit message conforms to the Conventional Commits specification.";
+        package = tools.cocogitto;
+        entry = "${lib.getExe hooks.cocogitto.package} verify --ignore-merge-commits --ignore-fixup-commits --file";
+        stages = [ "commit-msg" ];
+        formatter = false;
+      };
       commitizen =
         {
           name = "commitizen check";

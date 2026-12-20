@@ -19,6 +19,7 @@
 , clippy
 , cljfmt
 , cmake-format
+, cocogitto
 , commitizen
 , comrak
 , conform
@@ -150,6 +151,7 @@ in
     clippy
     cljfmt
     cmake-format
+    cocogitto
     comrak
     conform
     convco
