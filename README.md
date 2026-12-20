@@ -376,6 +376,7 @@ hooks](modules/pre-commit.nix).
 
 - [annex](https://git-annex.branchable.com/)
 - [check-merge-conflicts](https://github.com/pre-commit/pre-commit-hooks/blob/main/pre_commit_hooks/check_merge_conflict.py)
+- [cocogitto](https://github.com/cocogitto/cocogitto)
 - [commitizen](https://github.com/commitizen-tools/commitizen)
 - [convco](https://github.com/convco/convco)
 - [forbid-new-submodules](https://github.com/pre-commit/pre-commit-hooks/blob/main/pre_commit_hooks/forbid_new_submodules.py)
