@@ -4417,8 +4417,24 @@ lib.escapeShellArgs (lib.concatMap (ext: [ "--ghc-opt" "-X${ext}" ]) hooks.fourm
           entry =
             let
               binPath = migrateBinPathToPackage hooks.php-cs-fixer "/bin/php-cs-fixer";
+              nargs = toString (builtins.length hooks.php-cs-fixer.args);
+              # php-cs-fixer refuses more than one path unless --config is given.
+              script = pkgs.writeShellScript "precommit-php-cs-fixer" ''
+                failed=false
+                args=("''${@:1:${nargs}}")
+                shift ${nargs}
+                for file in "$@"; do
+                    if ! ${binPath} fix "''${args[@]}" "$file"
+                    then
+                        failed=true
+                    fi
+                done
+                if [[ $failed == "true" ]]; then
+                    exit 1
+                fi
+              '';
             in
-            "${binPath} fix";
+            builtins.toString script;
           types = [ "php" ];
         };
       phpcbf =
