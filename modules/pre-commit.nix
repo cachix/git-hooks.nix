@@ -625,6 +625,8 @@ in
               done
               # Clear any user-configured core.hooksPath so the hook tool installs into the real hooks dir.
               ${lib.getExe cfg.gitPackage} config --local --unset-all core.hooksPath || true
+              # All worktrees share these hooks, but the config is only linked into the ones whose shell was entered.
+              # --allow-missing-config skips the hooks in the others instead of blocking every commit there.
               # Add hooks for configured stages (only) ...
               if [ ! -z "${concatStringsSep " " install_stages}" ]; then
                 for stage in ${concatStringsSep " " install_stages}; do
@@ -634,10 +636,10 @@ in
                     # if you amend these switches please also review $hooks above
                     commit | merge-commit | push)
                       stage="pre-"$stage
-                      ${lib.getExe cfg.package} install -c ${cfg.configPath} -t $stage
+                      ${lib.getExe cfg.package} install --allow-missing-config -c ${cfg.configPath} -t $stage
                       ;;
                     ${concatStringsSep "|" supportedHooksLib.supportedHooks})
-                      ${lib.getExe cfg.package}  install -c ${cfg.configPath} -t $stage
+                      ${lib.getExe cfg.package}  install --allow-missing-config -c ${cfg.configPath} -t $stage
                       ;;
                     *)
                       echo 1>&2 "ERROR: git-hooks.nix: either $stage is not a valid stage or git-hooks.nix doesn't yet support it."
@@ -647,7 +649,7 @@ in
                 done
               # ... or default 'pre-commit' hook
               else
-                ${lib.getExe cfg.package}  install -c ${cfg.configPath}
+                ${lib.getExe cfg.package}  install --allow-missing-config -c ${cfg.configPath}
               fi
 
               # Fetch the absolute path to the git common directory. This will normally point to $GIT_WC/.git.
