@@ -615,6 +615,7 @@ hooks](modules/pre-commit.nix).
 - [mixed-line-endings](https://github.com/pre-commit/pre-commit-hooks/blob/main/pre_commit_hooks/mixed_line_ending.py)
 - [mkdocs-linkcheck](https://github.com/byrnereese/linkchecker-mkdocs)
 - [openapi-spec-validator](https://github.com/python-openapi/openapi-spec-validator)
+- [oxipng](https://github.com/oxipng/oxipng)
 - [prettier](https://prettier.io)
 - [reuse](https://github.com/fsfe/reuse-tool)
 - [sort-file-contents](https://github.com/pre-commit/pre-commit-hooks/blob/main/pre_commit_hooks/file_contents_sorter.py)
