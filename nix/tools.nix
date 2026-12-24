@@ -73,6 +73,7 @@
 , opentofu
 , ormolu
 , oxfmt ? placeholder "oxfmt"
+, oxipng
 , oxlint
 , panache ? placeholder "panache"
 , pkgsBuildBuild
@@ -199,6 +200,7 @@ in
     opentofu
     ormolu
     oxfmt
+    oxipng
     oxlint
     panache
     pre-commit-hook-ensure-sops
