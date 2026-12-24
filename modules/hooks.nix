@@ -1221,6 +1221,49 @@ in
           };
         };
       };
+      oxipng = mkOption {
+        description = "oxipng hook";
+        type = types.submodule {
+          imports = [ hookModule ];
+          options.settings = {
+            optimizationLevel =
+              mkOption {
+                type = types.either (types.ints.between 0 6) (types.enum [ "max" ]);
+                description = "Optimization level preset. Higher levels compress better but run slower.";
+                default = 2;
+                example = "max";
+              };
+            strip =
+              mkOption {
+                type = types.nullOr types.str;
+                description = ''
+                  Strip metadata chunks. Use `safe`, `all`, or a comma-separated list of chunk names.
+                  When `null`, oxipng keeps all valid chunks.
+                '';
+                default = null;
+                example = "safe";
+              };
+            alpha =
+              mkOption {
+                type = types.bool;
+                description = "Alter color values of fully transparent pixels for better compression. This is visually lossless, but technically lossy.";
+                default = false;
+              };
+            preserve =
+              mkOption {
+                type = types.bool;
+                description = "Preserve file permissions and timestamps if possible.";
+                default = true;
+              };
+            flags =
+              mkOption {
+                type = types.str;
+                description = "Additional flags passed to oxipng. Run `oxipng --help` to see all available flags.";
+                default = "";
+              };
+          };
+        };
+      };
       oxlint = mkOption {
         description = "oxlint hook";
         type = types.submodule {
@@ -4346,6 +4389,25 @@ lib.escapeShellArgs (lib.concatMap (ext: [ "--ghc-opt" "-X${ext}" ]) hooks.fourm
                 ];
             in
             "${binPath} ${cmdArgs}";
+        };
+      oxipng =
+        let
+          inherit (hooks.oxipng.settings) optimizationLevel strip alpha preserve flags;
+          cmdArgs =
+            mkCmdArgs [
+              [ true "--opt ${toString optimizationLevel}" ]
+              [ (strip != null) "--strip ${lib.escapeShellArg strip}" ]
+              [ alpha "--alpha" ]
+              [ preserve "--preserve" ]
+              [ (flags != "") flags ]
+            ];
+        in
+        {
+          name = "oxipng";
+          description = "Losslessly compress PNG files.";
+          package = tools.oxipng;
+          entry = "${lib.getExe hooks.oxipng.package} ${cmdArgs}";
+          types = [ "png" ];
         };
       oxlint =
         {
